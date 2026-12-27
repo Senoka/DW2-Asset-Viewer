@@ -1,0 +1,124 @@
+# The 380 different models placed on the 8 stages, sorted by hand from pictures.
+# Numbers: the order in which the program meets them (stage by stage, each shape-and-picture once). category | name | numbers
+nature | Bare tree | 24 90 91 173-175 219 318 330 315-317
+nature | Small bare tree | 137 176
+nature | Tall bare tree | 138
+nature | Crooked bare tree | 139
+nature | Autumn tree | 59
+nature | Snowy tree | 84
+nature | Green tree | 97
+nature | Small green tree | 148
+nature | Dark green tree | 149
+nature | Broad green tree | 150
+nature | Withered tree | 202
+nature | Leaning green tree | 319
+nature | Rock | 15 133
+nature | Falling stone | 107
+nature | Waterfall | 320 379
+nature | Piece of a broken rock | 60-64 151-155
+buildings | Watchtower | 21 89 135 218
+buildings | Pagoda | 22
+buildings | Round tower | 23 136 314 329 371
+buildings | Palace with a grey roof | 67 106 222
+buildings | Three-storey palace | 166
+buildings | Palace with golden roofs | 178
+buildings | House | 112 162 309
+buildings | Small house | 160
+buildings | Stone house | 161 368
+buildings | Storehouse | 113 163
+buildings | Long house | 105 158 221 336
+buildings | House on a deck | 190 191
+buildings | Tent | 19 87 215 313 327
+buildings | Round tent | 20 88 216
+buildings | Golden roof | 16
+buildings | Long golden roof | 17
+buildings | Grey roof | 68
+buildings | Pillar | 18
+buildings | Red pillar | 85
+walls | Wooden gateway | 26 93 141 372
+walls | Gate door | 11 12 75 76 119 120 337 338
+walls | City gate door | 73 74 233 234
+walls | Thick gate door | 339 340
+walls | Arch over a gate | 72 232
+walls | Red brick gate | 77 80
+walls | Red brick wall | 78 79 81 82
+walls | Red brick stairs | 83
+walls | Fortress gate | 123
+walls | Fortress gate, corner | 122
+walls | Fortress wall | 121 124 127 126
+walls | Fortress wall, corner | 128
+walls | Fortress ramp | 125
+walls | Castle gate passage | 277 278 286-289
+walls | Castle wall | 279-285 290-293 296-306
+walls | Castle wall with stairs | 294 295 307 308
+walls | Castle battlements | 237-260
+walls | Top of the castle wall | 261-276
+walls | Stairs with a red carpet | 235 236
+walls | Earth wall | 353-359
+walls | Earth wall, corner | 360-365
+walls | Earth wall, junction | 366 367
+walls | Earth wall stairs | 341 342
+walls | Earth battlements | 343-352
+walls | Palisade | 3 4
+walls | Log wall | 69 108 109
+walls | Wooden wall | 31 96 144 378
+walls | Wooden wall with spikes | 27 94 142 373
+walls | Wooden wall, corner | 28 34 143 146 374
+walls | Wooden wall, two sides | 33 145
+walls | Pole fence | 13 131 225
+walls | Railing | 310
+walls | Wooden fence | 324
+walls | Spiked fence | 370
+walls | Low wall | 6-10
+walls | Low stone wall | 116
+walls | Low stone wall, corner | 117 118
+walls | Stone stairs | 114
+walls | Low stone stairs | 115
+bridges | Red bridge | 156
+bridges | Stone bridge | 157
+bridges | Wooden bridge | 2
+bridges | Drawbridge | 224
+bridges | Drawbridge frame | 223
+bridges | Pier | 185
+bridges | Jetty | 100-103 228-231 331-335
+bridges | Plank deck | 104 179-183 321 322
+bridges | Lookout platform | 71 110 227
+bridges | Wooden stairs | 25 86 92 134 140 312
+bridges | Walkway | 29 30 32 95 375-377
+bridges | Stone floor | 220
+ships | Sailing ship | 168 212
+ships | War junk | 169 170 311
+ships | Rowing boat | 171
+ships | Covered boat | 172
+ships | Great ship, section | 192-200 208-211
+ships | Floating deck | 203
+ships | Floating deck with a load | 217 328
+ships | Catapult frame | 99
+ships | Catapult arm | 98
+ships | Catapult sling | 111
+things | Crate | 0
+things | Pot | 1
+things | Yellow Turban banner | 5
+things | Dong Zhuo's banner | 70
+things | Banner of Wei | 159 189 226
+things | Banner of Shu | 325
+things | Tall narrow banner | 188
+things | Sign of Hu Lao Gate | 65
+things | Sign of Si Shui Gate | 66
+things | Stone of the Chang Ban bridge | 167
+things | Stone statue | 323 326
+things | Well | 147 177
+things | Brazier | 129 201
+things | Cauldron | 14 132
+things | Bronze cauldron | 205 206
+things | Green vase | 204
+things | Black cabinet | 207
+things | Long table | 213
+things | Table | 214
+things | Candle | 186
+things | Red carpet | 187
+things | Logs | 130 369
+things | Stack of beams | 164 165
+things | Straw bundles | 184
+things | Piece of a broken crate | 35-50
+things | Piece of a broken pot | 51-58

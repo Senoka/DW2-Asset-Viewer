@@ -1,0 +1,10 @@
+# Made on your PC from your disc, or by building. None of it belongs here.
+/build/
+library.dat
+*.stage
+made.txt
+*.iso
+*.bin
+*.cue
+*.chd
+*.exe

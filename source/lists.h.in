@@ -1,0 +1,5 @@
+// Made by CMake from object_names.txt, units.csv and disc_files.txt.
+#pragma once
+constexpr const char* kObjectNames = R"~~(@DW2_OBJECT_NAMES@)~~";
+constexpr const char* kUnits = R"~~(@DW2_UNITS@)~~";
+constexpr const char* kDiscFiles = R"~~(@DW2_DISC_FILES@)~~";

@@ -61,7 +61,26 @@ Windows 10 or 11, 64-bit, a graphics card with OpenGL 3.3, and about 350 MB of f
 `%LOCALAPPDATA%\DW2 Asset Viewer`. To delete them or to choose another copy, press F2 on the first page. Please do not pass them on: they are
 parts of the game.
 
-## Credits
+## For the curious
+
+The viewer is C++ with [raylib](https://www.raylib.com), about 3,900 lines in `source`. To build it you need Visual Studio (tested with 2026) with "Desktop
+development with C++" (it brings CMake along). In its *Developer PowerShell*, in this folder:
+
+    cmake -S source -B build
+    cmake --build build --config Release --target asset_viewer
+
+The first line downloads raylib 5.5. The program is then in `build/Release`.
+
+| File | What is in it |
+| --- | --- |
+| `disc.h`, `disc_files.txt` | Reading a disc image or disc, and where its files are |
+| `formats.h` | The game's formats: stages, models, pictures, moves |
+| `stagefile.h`, `libraryfile.h`, `maker.cpp` | Making the viewer's own files from them ([docs/files.md](docs/files.md) describes these) |
+| `stage.h`, `library.h`, `viewer.cpp`, `choose.inc` | Reading those, drawing, and the pages |
+| `words.h`, `object_names.txt`, `units.csv` | Names of people, moves and objects |
+| `tests.inc` | Tests without a visible window; the top of `viewer.cpp` lists them |
+
+## Credits and licence
 
 Made by [Senoka](https://github.com/Senoka) with [Claude](https://claude.com/claude-code) (Anthropic), which wrote the code.
 
@@ -69,5 +88,7 @@ Made by [Senoka](https://github.com/Senoka) with [Claude](https://claude.com/cla
 - [Burn Engine](https://github.com/PythWare/Burn-Engine) by PythWare: its research showed how the game's files are packed. None of its files
   are in the viewer.
 
-Free of charge, without any warranty. A fan project, not connected with or endorsed by KOEI TECMO or Sony. Dynasty Warriors is a trademark of
+The code is under the MIT licence, see [LICENSE](LICENSE). It covers the viewer only, not the game or anything made from your copy of it.
+
+A fan project, not connected with or endorsed by KOEI TECMO or Sony. Dynasty Warriors is a trademark of
 KOEI TECMO GAMES; PlayStation is a trademark of Sony Interactive Entertainment. Dynasty Warriors 2 was made by Omega Force and published by Koei.

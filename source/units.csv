@@ -1,0 +1,257 @@
+id,name,body,colour,bank,weapon
+0,Zhao Yun,0,0,0,own
+1,Guan Yu,1,0,1,own
+2,Zhang Fei,2,0,2,own
+3,Xiahou Dun,3,0,3,own
+4,Dian Wei,4,0,4,own
+5,Xu Zhu,5,0,5,own
+6,Zhou Yu,6,0,6,own
+7,Lu Xun,7,0,7,own
+8,Taishi Ci,8,0,8,own
+9,Diao Chan,9,0,9,own
+10,Zhuge Liang,10,0,10,own
+11,Cao Cao,11,0,11,own
+12,Lu Bu,12,0,12,own
+13,Sun Shang Xiang,13,0,13,own
+14,Liu Bei,14,0,18,sword
+15,Sun Jian,15,0,18,sword
+16,Sun Quan,16,0,18,sword
+17,Dong Zhuo,17,0,18,sword
+18,Yuan Shao,18,0,18,sword
+19,Ma Chao,19,0,21,spear
+20,Huang Zhong,20,0,17,sword
+21,Xiahou Yuan,21,0,17,sword
+22,Zhang Liao,22,0,23,halberd
+23,Sima Yi,23,0,18,sword
+24,Lu Meng,24,0,23,halberd
+25,Gan Ning,25,0,17,sword
+26,Jiang Wei,26,0,21,spear
+27,Zhang Jiao,27,0,18,sword
+28,Cao Ren,36,0,17,sword
+29,Cheng Pu,36,3,23,halberd
+30,Huang Gai,37,3,21,spear
+31,Han Dang,36,4,17,sword
+32,Zhang Bao,38,12,17,sword
+33,Zhang Liang,38,13,17,sword
+34,Zhang Man Cheng,37,12,17,sword
+35,Bo Zhang,37,13,17,sword
+36,Cao Hong,37,0,17,sword
+37,Yan Liang,37,12,21,spear
+38,Wen Chou,37,13,23,halberd
+39,Zhang He,36,12,21,spear
+40,Gongsun Zan,37,6,18,sword
+41,Hua Xiong,37,9,21,spear
+42,Xu Rong,36,9,17,sword
+43,Gao Shun,37,10,21,spear
+44,Li Ru,38,9,18,sword
+45,Li Jue,37,11,17,sword
+46,Jia Xu,38,9,18,sword
+47,Guo Si,37,9,17,sword
+48,Hu Zhen,37,10,17,sword
+49,Xu Huang,36,1,23,halberd
+50,Yu Jin,37,1,21,spear
+51,Chun Yuqiong,36,13,21,spear
+52,Yue Jin,37,2,21,spear
+53,Li Dian,37,0,17,sword
+54,Xiahou En,37,0,17,sword
+55,Cheng Yu,38,1,18,sword
+56,Xun You,38,2,18,sword
+57,Zhou Tai,37,4,23,halberd
+58,Ling Tong,36,5,21,spear
+59,Xu Sheng,36,3,23,halberd
+60,Ding Feng,37,3,17,sword
+61,Pang De,36,2,23,halberd
+62,Huang Quan,36,6,18,sword
+63,Guan Xing,37,6,23,halberd
+64,Zhang Bao,37,7,21,spear
+65,Shamoke,36,7,23,halberd
+66,Deng Ai,37,1,18,sword
+67,Zhong Hui,36,0,18,sword
+68,Wei Yan,37,8,21,spear
+69,Ma Dai,36,8,21,spear
+70,Guan Suo,37,6,23,halberd
+71,Yuan Tan,37,14,18,sword
+72,Yuan Xi,36,13,18,sword
+73,Yuan Shang,37,12,18,sword
+74,Ju Shou,38,12,18,sword
+75,Gao Lan,37,13,21,spear
+76,Zhao Cen,36,10,21,spear
+77,Niou Fu,37,11,17,sword
+78,Fan Chou,37,9,23,halberd
+79,Wang Fang,36,9,21,spear
+80,Li Meng,36,11,23,halberd
+81,He Jin,37,11,18,sword
+82,Zhu Jun,37,9,23,halberd
+83,Lu Zhi,37,10,18,sword
+84,Huangfu Song,37,10,23,halberd
+85,Zhang Chao,36,9,17,sword
+86,Liu Yan,37,10,18,sword
+87,Zou Jing,36,9,21,spear
+88,Cheng Yuanzhi,29,12,17,sword
+89,Deng Mao,31,12,21,spear
+90,Guan Hai,31,13,23,halberd
+91,Pei Yuan Shao,31,14,17,sword
+92,He Yi,31,12,21,spear
+93,Yan Zheng,31,13,23,halberd
+94,Gao Sheng,29,13,17,sword
+95,Liu Yan,37,0,17,sword
+96,Song Xian,36,1,21,spear
+97,Wei Xu,37,2,23,halberd
+98,Shi Huan,28,0,17,sword
+99,Lu Wei Kuang,37,12,21,spear
+100,Xun Chen,36,13,23,halberd
+101,Han Meng,37,14,17,sword
+102,Han Xun,36,12,21,spear
+103,Zhou Cang,36,6,21,spear
+104,Guan Ping,36,7,23,halberd
+105,Sun Qian,38,6,16,sword
+106,Mi Zhu,38,7,16,sword
+107,Mi Fang,37,6,17,sword
+108,Liu Feng,37,7,17,sword
+109,Chen Dao,36,8,17,sword
+110,Liao Hua,37,6,21,spear
+111,Liu Qi,36,7,17,sword
+112,Cao Pi,37,2,18,sword
+113,Cao Zhang,37,1,23,halberd
+114,Zhu Huan,36,5,23,halberd
+115,Zhu Ran,37,4,21,spear
+116,Jiang Qin,37,3,21,spear
+117,Dong Xi,37,5,17,sword
+118,Pan Zhang,37,4,23,halberd
+119,Yan Yan,37,8,23,halberd
+120,Wu Lan,36,7,23,halberd
+121,Lei Tong,36,6,21,spear
+122,Zhang Ji,37,9,17,sword
+123,Zhu Ran,37,4,21,spear
+124,Jiang Qin,37,3,21,spear
+125,Dong Xi,37,5,17,sword
+126,Pan Zhang,37,4,23,halberd
+127,Yan Yan,37,8,23,halberd
+128,Private,28,0,16,sword
+129,Corporal,31,0,16,sword
+130,Sergeant,29,0,17,sword
+131,Private,28,1,20,spear
+132,Sergeant,31,1,20,spear
+133,Major,29,1,21,spear
+134,Corporal,28,2,22,halberd
+135,Sergeant,31,2,22,halberd
+136,Major,29,2,23,halberd
+137,Guard,29,0,17,sword
+138,Guard Captain,29,1,17,sword
+139,Guard,29,1,21,spear
+140,Guard Captain,29,2,21,spear
+141,Guard,29,2,23,halberd
+142,Guard Captain,29,0,23,halberd
+143,Bowman,32,0,14,bow
+144,First Bow,33,1,14,bow
+145,Crossbow,33,1,15,crossbow
+146,First Crossbow,33,2,15,crossbow
+147,Gate Guard,29,0,21,spear
+148,Gate Captain,29,1,23,halberd
+149,Private,28,3,16,sword
+150,Sergeant,31,3,16,sword
+151,Major,29,3,17,sword
+152,Private,28,4,20,spear
+153,Sergeant,31,4,20,spear
+154,Major,29,4,21,spear
+155,Private,28,5,22,halberd
+156,Sergeant,31,5,22,halberd
+157,Major,29,5,23,halberd
+158,Guard,29,3,17,sword
+159,Guard Captain,29,4,17,sword
+160,Guard,29,4,21,spear
+161,Guard Captain,29,5,21,spear
+162,Guard,29,5,23,halberd
+163,Guard Captain,29,3,23,halberd
+164,Bowman,32,3,14,bow
+165,First Bow,33,4,14,bow
+166,Crossbow,33,4,15,crossbow
+167,First Crossbow,33,5,15,crossbow
+168,Gate Guard,29,3,21,spear
+169,Gate Captain,29,4,23,halberd
+170,Private,28,6,16,sword
+171,Sergeant,31,6,16,sword
+172,Major,29,6,17,sword
+173,Private,28,7,20,spear
+174,Sergeant,31,7,20,spear
+175,Major,29,7,21,spear
+176,Private,28,8,22,halberd
+177,Sergeant,31,8,22,halberd
+178,Major,29,8,23,halberd
+179,Guard,29,6,17,sword
+180,Guard Captain,29,7,17,sword
+181,Guard,29,7,21,spear
+182,Guard Captain,29,8,21,spear
+183,Guard,29,8,23,halberd
+184,Guard Captain,29,6,23,halberd
+185,Bowman,32,6,14,bow
+186,First Bow,33,7,14,bow
+187,Crossbow,33,7,15,crossbow
+188,First Crossbow,33,8,15,crossbow
+189,Gate Guard,29,6,21,spear
+190,Gate Captain,29,7,23,halberd
+191,Private,28,12,16,sword
+192,Sergeant,31,12,16,sword
+193,Major,29,12,17,sword
+194,Private,28,13,20,spear
+195,Sergeant,31,13,20,spear
+196,Major,29,13,21,spear
+197,Private,28,14,22,halberd
+198,Sergeant,31,14,22,halberd
+199,Major,29,14,23,halberd
+200,Guard,29,12,17,sword
+201,Guard Captain,29,13,17,sword
+202,Guard,29,13,21,spear
+203,Guard Captain,29,14,21,spear
+204,Guard,29,14,23,halberd
+205,Guard Captain,29,12,23,halberd
+206,Bowman,32,12,14,bow
+207,First Bow,33,13,14,bow
+208,Crossbow,33,13,15,crossbow
+209,Catapult Chief,37,14,18,sword
+210,Gate Guard,29,12,21,spear
+211,Gate Captain,29,13,23,halberd
+212,Private,28,9,16,sword
+213,Sergeant,31,9,16,sword
+214,Major,29,9,17,sword
+215,Private,28,10,20,spear
+216,Sergeant,31,10,20,spear
+217,Major,29,10,21,spear
+218,Private,28,11,22,halberd
+219,Sergeant,31,11,22,halberd
+220,Major,29,11,23,halberd
+221,Guard,29,9,17,sword
+222,Guard Captain,29,10,17,sword
+223,Guard,29,10,21,spear
+224,Guard Captain,29,11,21,spear
+225,Guard,29,11,23,halberd
+226,Guard Captain,29,9,23,halberd
+227,Bowman,32,9,14,bow
+228,First Bow,33,10,14,bow
+229,Crossbow,33,10,15,crossbow
+230,First Crossbow,33,11,15,crossbow
+231,Gate Guard,29,9,21,spear
+232,Gate Captain,29,10,23,halberd
+233,Trooper,34,0,16,sword
+234,Trooper,34,1,20,spear
+235,Trooper,34,2,22,halberd
+236,Captain,35,0,17,sword
+237,Captain,35,1,21,spear
+238,Captain,35,2,23,halberd
+239,General,35,1,17,sword
+240,General,35,2,21,spear
+241,General,35,0,23,halberd
+242,Bowman,34,0,14,bow
+243,First Bow,34,1,14,bow
+244,Bowman,34,1,15,crossbow
+245,First Bow,34,2,15,crossbow
+246,Gate Guard,34,0,21,spear
+247,Gate Captain,35,1,23,halberd
+248,Lady Guard,30,0,19,sword
+249,Lady Guard,30,1,19,sword
+250,Lady Guard,30,2,19,sword
+251,Lady Captain,30,0,19,sword
+252,Lady Bowman,30,1,14,bow
+253,First Lady Bow,30,0,14,bow
+254,Bodyguard,0,0,0,?
+255,Zhao Yun,0,0,0,?
