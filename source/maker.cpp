@@ -8,7 +8,7 @@
 #include <commdlg.h>
 
 namespace {
-constexpr const char* kMade = "made by viewer 1"; // another number: everything is made anew
+constexpr const char* kMade = "made by viewer 2"; // another number: everything is made anew
 struct Stopped {};
 }
 

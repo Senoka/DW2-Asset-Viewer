@@ -29,7 +29,7 @@ struct Library {
     std::vector<std::array<uint32_t, 2>> models;
     std::vector<MoveSet> sets;
     std::vector<Thing> things;
-    int crossbow = -1, horse = -1, horseSet = -1;
+    int bow = -1, horse = -1, horseSet = -1, arrow = -1;
     mutable std::ifstream file;
     uint64_t start = 0;
 
@@ -48,7 +48,7 @@ struct Library {
         char magic[8]{};
         uint32_t head[2]{};
         file.read(magic, 8); file.read(reinterpret_cast<char*>(head), 8);
-        if (!file || std::memcmp(magic, "DW2ASSET", 8) != 0 || head[0] != 1 || head[1] > 50'000'000u) return false;
+        if (!file || std::memcmp(magic, "DW2ASSET", 8) != 0 || head[0] != 2 || head[1] > 50'000'000u) return false;
         const std::vector<uint8_t> index = read(16, head[1]);
         start = 16 + uint64_t(head[1]);
         size_t at = 0;
@@ -76,7 +76,7 @@ struct Library {
             const uint8_t stand = byte(); t.upright = stand == 1; t.behind = stand == 2; t.styles.resize(byte());
             for (auto& s : t.styles) { s.name = text(); s.sets.resize(byte()); for (int& k : s.sets) k = whole(); s.right = whole(); s.left = whole(); }
         }
-        crossbow = whole(); horse = whole(); horseSet = whole();
+        bow = whole(); horse = whole(); horseSet = whole(); arrow = whole();
         return at == index.size() && !things.empty();
     }
     // A picture with one of its palettes, as RGBA.
@@ -336,9 +336,12 @@ struct GameModel {
 };
 
 // ---------------------------------------------------------------- the game's motions
+// The game moves only the bones of the horse's skin (run_motion 0x212E70). Its moves also turn bone 20, the saddle, by a quarter or a half: that is left out,
+// or the rider would sit sideways.
+constexpr uint32_t kHorseBones = 20;
 inline uint32_t moveFrames(const std::vector<uint8_t>& b) { uint32_t n[2]{}; if (b.size() >= 8) std::memcpy(n, b.data(), 8); return n[1]; }
 // run_frame_motion 0x212AE8: channels {bone | axis << 8 | floats a key << 13 | keys << 18}; a key {end frame, a, b, c, d}: a s^3 + b s^2 + c s + d.
-inline void sampleMove(const std::vector<uint8_t>& b, float t, std::vector<std::array<float, 6>>& pose, float hip)
+inline void sampleMove(const std::vector<uint8_t>& b, float t, std::vector<std::array<float, 6>>& pose, float hip, uint32_t bones = 256)
 {
     uint32_t channels = 0;
     if (b.size() < 8) return;
@@ -358,7 +361,7 @@ inline void sampleMove(const std::vector<uint8_t>& b, float t, std::vector<std::
             const float from = k ? key(k - 1, 0) : 0.0f, end = key(k, 0), s = end != from ? std::min((t - from) / (end - from), 1.0f) : 0.0f;
             value = ((key(k, 1) * s + key(k, 2)) * s + key(k, 3)) * s + key(k, 4);
         }
-        if (bone < pose.size() && axis < 6) pose[bone][axis] = bone == 0 && axis == 4 ? value * hip : value;
+        if (bone < pose.size() && bone < bones && axis < 6) pose[bone][axis] = bone == 0 && axis == 4 ? value * hip : value;
         at += bytes;
     }
 }
@@ -388,9 +391,9 @@ struct Figure {
     int thing = -1, colour = 0, style = 0, move = -1; // move: in `moves`; -1: as it was modelled
     bool armed = true;
     double frame = 0, wait = 0;
-    GameModel body, right, left, crossbow, horse;
+    GameModel body, right, left, bow, arrow, horse;
     std::vector<const Move*> moves;
-    std::vector<uint8_t> motion, horseMotion, faceMotion;
+    std::vector<uint8_t> motion, horseMotion, faceMotion, before;
     std::vector<Place> at, horseAt;
     bool loops = true, ended = false;
     Vector3 root{};
@@ -398,7 +401,8 @@ struct Figure {
     const Thing& info() const { return lib->things[size_t(thing)]; }
     int colourCount() const { return std::max(1, std::abs(info().colours)); }
     bool people() const { return !body.skin.empty() && !moves.empty(); }
-    void close() { body.unload(); right.unload(); left.unload(); crossbow.unload(); horse.unload(); moves.clear(); faceMotion.clear(); thing = -1; move = -1; }
+    bool human() const { return people() && body.bones.size() > 50; } // (a horse has 45)
+    void close() { body.unload(); right.unload(); left.unload(); bow.unload(); arrow.unload(); horse.unload(); moves.clear(); faceMotion.clear(); thing = -1; move = -1; }
 
     bool open(const Library& l, int which)
     {
@@ -442,14 +446,17 @@ struct Figure {
         }
         const Move& mv = *chosen;
         motion = lib->read(mv.offset, mv.bytes);
+        // Getting off and falling off begin in the saddle; for one officer they hold nothing but his way.
+        before.clear();
+        if (mv.number == 0x52 || mv.number == 0x5E || mv.number == 0x5F)
+            for (const Move* one : moves) if (one->number == 0x51 && one->group != kFaceGroup) { before = lib->read(one->offset, one->bytes); break; }
         frame = wait = 0; ended = false;
-        const bool aims = mv.number >= 0x43 && mv.number <= 0x4E;
         if (mv.horse >= 0 && lib->horse >= 0) {
             if (!horse.vao) horse.load(*lib, lib->horse, 0, 1);
             const Move& h = lib->sets[size_t(lib->horseSet)].moves[size_t(mv.horse)];
             horseMotion = lib->read(h.offset, h.bytes);
         }
-        if (aims && !crossbow.vao) crossbow.load(*lib, lib->crossbow);
+        if (isAiming(mv.number)) { if (!bow.vao) bow.load(*lib, lib->bow); if (!arrow.vao) arrow.load(*lib, lib->arrow); }
         // Does the last frame lead back to the first? Then it goes round and round, else it rests a moment at its end.
         pose(float(std::max(1u, moveFrames(motion)) - 1));
         const std::vector<Place> end = at;
@@ -459,12 +466,19 @@ struct Figure {
         loops = apart < 9.0f;
     }
     bool rides() const { return move >= 0 && moves[size_t(move)]->horse >= 0 && horse.vao; }
-    bool aims() const // everybody without a bow of his own aims with a crossbow
+    // For an arrow (its tip is at +x): from one hand through the other, whatever the hand's own turn.
+    static Place fromTo(const Place& a, const Place& b)
     {
-        if (move < 0 || info().styles.empty() || !crossbow.vao) return false;
-        const int n = moves[size_t(move)]->group == kFaceGroup ? 0 : moves[size_t(move)]->number;
-        return n >= 0x43 && n <= 0x4E && info().styles[size_t(style)].name.find("ow") == std::string::npos;
+        const Vector3 from{a.m[3][0], a.m[3][1], a.m[3][2]}, way = Vector3Normalize(Vector3Subtract({b.m[3][0], b.m[3][1], b.m[3][2]}, from));
+        const Vector3 y = Vector3Normalize(Vector3CrossProduct({0, 0.6f, 0.8f}, way)), z = Vector3CrossProduct(way, y);
+        return {{{way.x, way.y, way.z}, {y.x, y.y, y.z}, {z.x, z.y, z.z}, {from.x, from.y, from.z}}};
     }
+    static bool isAiming(int number) { return number >= 0x43 && number <= 0x4E; }
+    int number() const { return move < 0 || moves[size_t(move)]->group == kFaceGroup ? -1 : moves[size_t(move)]->number; }
+    bool aims() const { return isAiming(number()) && bow.vao && !info().styles.empty(); }
+    bool ownBow() const { return info().styles[size_t(style)].name.find("ow") != std::string::npos; } // bowmen and crossbowmen; everybody else is given a bow for these moves
+    // An arrow in the right hand, as the game does it. (Everybody else's last shooting move was never meant to be seen: there it would go through his head.)
+    bool arrowOn() const { return aims() && arrow.vao && (number() == 0x44 || (number() == 0x4E && ownBow())); }
     void advance(double dt)
     {
         ended = false;
@@ -475,26 +489,34 @@ struct Figure {
         if (loops) { if (frame >= length) { frame = std::fmod(frame, length); ended = true; } }
         else if (frame >= length - 1) { frame = length - 1; wait = 0.5; }
     }
+    // Every bone's own turn and place at a moment: his, and his horse's when he rides.
+    void locals(float t, std::vector<std::array<float, 6>>& p, std::vector<std::array<float, 6>>& h) const
+    {
+        p = restPose(body); h.clear();
+        if (move < 0) return;
+        if (rides()) {
+            h = restPose(horse);
+            const int m = moves[size_t(move)]->horse;
+            const bool once = m >= 3 && m != 7 && m < 10; // setting off, turning, stopping, rearing up: the last frame stays; all others go round
+            const float length = float(std::max(1u, moveFrames(horseMotion)));
+            sampleMove(horseMotion, once ? std::min(t, length - 1) : std::fmod(t, length), h, 1.0f, kHorseBones);
+        }
+        // Some moves leave out how the left hand holds things (in the game it stays as before). All others turn it like this:
+        if (aims() && p.size() > 33) { p[33][0] = PI / 2; p[33][1] = 0; p[33][2] = -PI / 2; }
+        if (!before.empty()) sampleMove(before, 0, p, info().hip);
+        sampleMove(motion, t, p, info().hip);
+        if (!faceMotion.empty()) { // there, a moment's rest, and back
+            const float last = float(std::max(1u, moveFrames(faceMotion)) - 1), round = std::fmod(t, 2 * last + 40);
+            sampleMove(faceMotion, round < last ? round : round < last + 20 ? last : round < 2 * last + 20 ? 2 * last + 20 - round : 0.0f, p, 1.0f);
+        }
+    }
     void pose(float t)
     {
         if (!body.skin.size()) return;
-        std::vector<std::array<float, 6>> p = restPose(body);
+        std::vector<std::array<float, 6>> p, h;
+        locals(t, p, h);
         Place base;
-        if (move >= 0) {
-            if (rides()) {
-                std::vector<std::array<float, 6>> h = restPose(horse);
-                const float length = float(std::max(1u, moveFrames(horseMotion)));
-                sampleMove(horseMotion, std::fmod(t, length), h, 1.0f);
-                horseAt = placeBones(horse, h, {});
-                horse.bend(horseAt);
-                base = horseAt[20]; // the rider's root hangs on this bone
-            }
-            sampleMove(motion, t, p, rides() ? 1.0f : info().hip);
-            if (!faceMotion.empty()) { // there, a moment's rest, and back
-                const float last = float(std::max(1u, moveFrames(faceMotion)) - 1), round = std::fmod(t, 2 * last + 40);
-                sampleMove(faceMotion, round < last ? round : round < last + 20 ? last : round < 2 * last + 20 ? 2 * last + 20 - round : 0.0f, p, 1.0f);
-            }
-        }
+        if (!h.empty()) { horseAt = placeBones(horse, h, {}); horse.bend(horseAt); base = horseAt[kHorseBones]; } // the rider's root hangs on the saddle
         at = placeBones(body, p, base);
         body.bend(at);
         root = {at[0].m[3][0] / 100, -at[0].m[3][1] / 100, -at[0].m[3][2] / 100};
@@ -505,7 +527,8 @@ struct Figure {
         if (!body.vao) return;
         f(body, thing >= 0 && info().upright ? MatrixRotateZ(PI / 2) : MatrixIdentity());
         if (move >= 0 && at.size() > 33) {
-            if (aims()) f(crossbow, seen(at[33]));
+            if (arrowOn() && armed) f(arrow, seen(ownBow() ? at[32] : fromTo(at[32], at[33])));
+            if (aims() && !ownBow()) { if (armed) f(bow, seen(at[33])); }
             else if (armed) { if (right.vao) f(right, seen(at[32])); if (left.vao) f(left, seen(at[33])); }
             if (rides()) f(horse, MatrixIdentity());
         }

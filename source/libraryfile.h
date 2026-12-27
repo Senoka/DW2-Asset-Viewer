@@ -37,7 +37,7 @@ public:
         for (const int v : last) index.i32(v);
         std::ofstream f(path, std::ios::binary);
         Text head;
-        head.u32(1); head.u32(uint32_t(index.b.size()));
+        head.u32(2); head.u32(uint32_t(index.b.size()));
         f.write("DW2ASSET", 8);
         for (const Bytes* b : {&head.b, &index.b, &blobs}) f.write(reinterpret_cast<const char*>(b->data()), std::streamsize(b->size()));
         if (!f.flush()) throw Fault("The files could not be written. Is the disk full? About 350 MB are needed.");
@@ -78,7 +78,7 @@ private:
     std::vector<Text> sets;
     std::map<std::string, int> setOf;
     std::vector<Thing> things;
-    std::array<int, 3> last{-1, -1, -1}; // crossbow, horse, the horse's moves
+    std::array<int, 4> last{-1, -1, -1, -1}; // bow, horse, the horse's moves, arrow
 
     // One thing that cannot be read (a changed copy of the game) does not spoil the others.
     template <class F> void each(F&& f) { try { f(); } catch (const std::exception&) { ++left; } }
@@ -331,12 +331,9 @@ private:
                 const auto i = names.find(num);
                 const Name name = i != names.end() ? i->second : Name{9, number, 1000 + num};
                 int rides = num == 0x51 || (num >= 0x53 && num < 0x5E) || (num >= 0x90 && num < 0x9C) ? 0 : -1;
-                if (num >= 0x53 && num < 0x58) { // setting off, turning, galloping: the horse's move of the same length
-                    std::vector<int> same;
-                    for (const int k : {3, 4, 5, 6, 7}) if (horse.at(size_t(k)).u32(4) == b.u32(4)) same.push_back(k);
-                    rides = same.empty() ? 7 : same[num == 0x56 && same.size() > 1 ? 1 : 0];
-                }
-                if (seen.insert({std::string_view(reinterpret_cast<const char*>(b.p), b.n), rides < 0}).second) moves.push_back({name.group, name.order, {name.name, num, name.group, rides, b}});
+                // What the horse does meanwhile: setting off, turning round, left, right, galloping, walking (guarding), stopping, rearing up.
+                for (const auto& [rider, his] : {std::pair{0x53, 3}, {0x54, 4}, {0x55, 5}, {0x56, 6}, {0x57, 7}, {0x59, 10}, {0x5A, 8}, {0x5B, 9}}) if (num == rider) rides = his;
+                if (seen.insert({std::string_view(reinterpret_cast<const char*>(b.p), b.n), rides}).second) moves.push_back({name.group, name.order, {name.name, num, name.group, rides, b}});
             }
             std::stable_sort(moves.begin(), moves.end(), [](const Entry& a, const Entry& b) { return std::pair(a.group, a.order) < std::pair(b.group, b.order); });
             const auto plain = [](const std::string& s) { // without the number at its end
@@ -455,7 +452,7 @@ private:
             else add("weapons", k < 24 ? kKinds[k - 14] : "Arrow", "", m);
         }
         each([&] { More m; const int p = charaPicture("controller.picture").picture; m.model = body(bodyModel(g.file("people/controller.model")), p); add("items", "Controller", "From the option screen", m); });
-        last[0] = W.at(15); last[2] = setOf.at("horse");
+        last[0] = W.at(14); last[2] = setOf.at("horse"); last[3] = W.at(24);
     }
 
     // ---- the stages' objects: every shape with its pictures once

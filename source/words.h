@@ -54,14 +54,15 @@ constexpr MoveName kMoves[] = {
     {6, "Hard landing", "0f"}, {7, "Light hit", "11-16"}, {7, "Dizzy", "1f 20 33 34"}, {7, "Knocked into the air", "21-26 32"}, {7, "Thrown against a wall", "27 28"},
     {7, "Falling", "29 2a"}, {7, "Hitting the ground", "2b-2e"}, {7, "Lying on the back", "2f"}, {7, "Lying on the front", "30"}, {7, "Getting up from the back", "35 36"},
     {7, "Getting up from the front", "37 38"}, {8, "Dying", "17-1e 74-77"}, {5, "Drawing", "43"}, {5, "Aiming", "44"}, {5, "Putting it away", "45"},
-    {5, "Walking while aiming", "46-49"}, {5, "Shooting", "4a-4e"}, {4, "Mounting", "4f 50"}, {4, "Sitting", "51"}, {4, "Getting off", "52"}, {4, "Setting off", "53-56"},
-    {4, "Galloping", "57"}, {4, "Guarding", "58 59"}, {4, "Guarding, hit", "5a 5b"}, {4, "Hit", "5c 5d"}, {4, "Falling off", "5e 5f"}, {4, "Attack", "90-93"},
+    {5, "Walking while aiming", "46-49"}, {5, "Shooting", "4a-4e"}, {4, "Mounting", "4f 50"}, {4, "Sitting", "51"}, {4, "Getting off", "52"}, {4, "Setting off", "53"},
+    {4, "Turning round", "54"}, {4, "Turning left", "55"}, {4, "Turning right", "56"},
+    {4, "Galloping", "57"}, {4, "Guarding", "58"}, {4, "Walking while guarding", "59"}, {4, "Stopping", "5a"}, {4, "Rearing up", "5b"}, {4, "Hit", "5c 5d"}, {4, "Falling off", "5e 5f"}, {4, "Attack", "90-93"},
     {4, "Charge attack", "94-98"}, {4, "Musou attack", "99-9b"}, {9, "Crossed weapons", "67-6e"}, {2, "Attack", "80-83"}, {2, "Charge attack", "84-87"},
     {2, "Attack out of the guard", "88"}, {2, "Running attack", "89"}, {2, "Jump attack", "8a-8c"}, {2, "Musou attack: start", "8d"}, {2, "Musou attack", "9c 9e"},
     {2, "Musou attack: end", "8e"},
 };
 constexpr const char* kHorseMoves[] = {
-    "Standing", "Standing 2", "Standing 3", "Setting off", "Turning round", "Turning", "Turning 2", "Galloping", "Stopping", "Rearing up", "Stepping", "Stepping 2",
+    "Standing", "Standing 2", "Standing 3", "Setting off", "Turning round", "Turning left", "Turning right", "Galloping", "Stopping", "Rearing up", "Stepping", "Stepping 2",
     "Stepping 3", "Stepping 4",
 };
 constexpr const char* kFaces[] = {

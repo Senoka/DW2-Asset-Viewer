@@ -26,7 +26,7 @@ Layers: 0 solid, 1 see-through things, 2 to 4 water from below.
 
 Written by `libraryfile.h`, read by `library.h`: every other model and picture, and the moves.
 
-`"DW2ASSET"`, `u32` version (1), `u32` bytes of the index, the index, then the data. All offsets count from the start of the data. The index is
+`"DW2ASSET"`, `u32` version (2), `u32` bytes of the index, the index, then the data. All offsets count from the start of the data. The index is
 six lists, each with a `u32` count in front (the last line has none):
 
 | | |
@@ -36,7 +36,7 @@ six lists, each with a `u32` count in front (the last line has none):
 | Models | `u32` offset, bytes |
 | Motion sets | `str` name, `u32` count, moves { `str` name, `u16` number, `u8` group, `u8` the horse's move + 1 (0: on foot), `u32` offset, bytes } |
 | Things | `u8` category, `str` name, `str` about, `i32` model (-1: a picture), `i32` picture, `f32` hip, `i32` face set, `i32` colour sets, `i32` first colour, `u8` stand (1: a weapon, stood on its end; 2: a banner, looked at from behind), `u8` count, styles { `str` name, `u8` count, `i32` sets, `i32` weapon right, left } |
-| At the end | `i32` crossbow, `i32` horse, `i32` the horse's motion set |
+| At the end | `i32` model of the bow, `i32` of the horse, `i32` the horse's motion set, `i32` model of the arrow |
 
 A model:
 

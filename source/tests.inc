@@ -164,6 +164,88 @@ int runTest(App& app, const std::vector<std::string>& args)
             }
         }
         std::printf("%zu things opened, %zu moves played, %zu odd, %.0f s\n", app.listed.size(), moves, bad, GetTime() - begin);
+    } else if ((what == "--extract" || what == "--panel") && args.size() >= 3) {
+        std::error_code none;
+        if (const size_t dash = args[2].find('-'); args[2].find_first_not_of("0123456789-") == std::string::npos && dash != std::string::npos && what == "--extract") {
+            // many things, by number: each into a folder with its number, people with the move of that number (going round)
+            const int to = std::min(std::atoi(args[2].c_str() + dash + 1), int(app.library.things.size()) - 1);
+            const std::string wanted = "," + arg(3, "") + ",", moves = arg(4, "this");
+            app.openList(-1);
+            app.takeMoves = moves == "all" ? take::Moves::All : moves == "none" ? take::Moves::None : take::Moves::This;
+            int files = 0, bad = 0;
+            for (int i = std::atoi(args[2].c_str()); i <= to; ++i) {
+                app.show(i);
+                if (!app.figure.moves.empty()) { app.setMove(i * 7 % int(app.figure.moves.size())); app.figure.frame = std::min(double(i % 20), double(std::max(1u, moveFrames(app.figure.motion)) - 1)); app.playing = false; app.figure.pose(float(app.figure.frame)); }
+                app.outFolder = fs::path(args[1]) / std::to_string(i);
+                app.haveBlender = !blender().empty();
+                for (const App::Format& f : app.formats()) if (wanted.find("," + std::string(f.key) + ",") != std::string::npos) {
+                    app.extract(f);
+                    while (app.saving()) std::this_thread::sleep_for(std::chrono::milliseconds(1));
+                    ++files;
+                    if (!app.job->problem.empty()) { ++bad; std::printf("%d %s, %s: %s\n", i, app.figure.info().name.c_str(), f.key, app.job->problem.c_str()); }
+                }
+                std::ofstream(app.outFolder / "frame.txt") << app.figure.frame;
+            }
+            std::printf("%d files or folders, %d problems\n", files, bad);
+            return bad ? 4 : 0;
+        }
+        if (args[2].rfind("stage:", 0) == 0) { if (!app.fly(std::atoi(args[2].c_str() + 6) - 1)) return 2; }
+        else {
+            app.openList(-1);
+            int which = args[2].find_first_not_of("0123456789") == std::string::npos ? std::atoi(args[2].c_str()) : -1;
+            for (size_t i = 0; which < 0 && i < app.library.things.size(); ++i) if (app.library.things[i].name == args[2]) which = int(i);
+            if (which < 0 || size_t(which) >= app.library.things.size()) return 2;
+            app.show(which);
+            const std::string move = arg(5, "-");
+            for (size_t i = 0; i < app.figure.moves.size(); ++i) if (move == app.figure.moves[i]->name || (move[0] == '#' && std::atoi(move.c_str() + 1) == int(i))) { app.setMove(int(i)); break; }
+            app.figure.frame = std::atof(arg(6, "0").c_str()); app.playing = false;
+            if (!app.figure.moves.empty()) app.figure.pose(float(app.figure.frame));
+        }
+        const std::string moves = arg(4, "this");
+        app.takeMoves = moves == "all" ? take::Moves::All : moves == "none" ? take::Moves::None : take::Moves::This;
+        app.outFolder = what == "--extract" ? fs::path(args[1]) : fs::temp_directory_path(none) / "dw2 viewer panel test";
+        app.openExtract();
+        std::istringstream list(arg(3, ""));
+        for (std::string one; std::getline(list, one, ',');) for (const App::Format& f : app.formats()) if (one == f.key) {
+            const double begin = GetTime();
+            app.extract(f);
+            const double gathered = GetTime() - begin;
+            while (app.saving()) std::this_thread::sleep_for(std::chrono::milliseconds(5));
+            std::printf("%s: %s, %.2f MB, %.2f s (%.2f of it holding the window)\n", app.job->made.filename().string().c_str(), app.job->problem.empty() ? "saved" : app.job->problem.c_str(), double(app.job->bytes) / 1e6, GetTime() - begin, gathered);
+            if (!app.job->problem.empty()) result = 4;
+        }
+        if (what == "--panel") for (int i = 0; i < 2; ++i) { BeginDrawing(); ClearBackground(BLACK); if (app.page == App::Flying) app.flying(0); else app.assetPage(0); if (i && !save(args[1])) result = 3; EndDrawing(); }
+    } else if (what == "--moves" && args.size() >= 3) { // a sheet for every person: his moves of some groups (their numbers, as "45"), each at five moments
+        const float yaw = float(std::atof(arg(3, "1.2").c_str())), pitch = float(std::atof(arg(4, "0.12").c_str()));
+        const int from = std::atoi(arg(5, "0").c_str()), to = std::atoi(arg(6, "9999").c_str()), w = 200, h = 160;
+        RenderTexture2D cell = LoadRenderTexture(w * 2, h * 2);
+        app.openList(-1);
+        for (int i = from; i < std::min(to, int(app.listed.size())); ++i) {
+            if (app.library.things[size_t(i)].styles.empty() || app.library.things[size_t(i)].styles[0].sets.empty()) continue;
+            Figure& f = app.figure;
+            if (!f.open(app.library, i)) continue;
+            std::vector<int> wanted;
+            for (size_t m = 0; m < f.moves.size(); ++m) if (f.moves[m]->group < 10 && args[2].find(char('0' + f.moves[m]->group)) != std::string::npos) wanted.push_back(int(m));
+            if (wanted.empty()) continue;
+            Image sheet = GenImageColor(w * 10, (int(wanted.size()) + 1) / 2 * h, BLACK);
+            for (size_t n = 0; n < wanted.size(); ++n) for (int k = 0; k < 5; ++k) {
+                f.setMove(wanted[n]);
+                f.pose(float(moveFrames(f.motion) - 1) * float(k) / 4);
+                Orbit o; o.yaw = yaw; o.pitch = pitch; o.distance = f.rides() ? 7.5f : 5.2f; o.target = {f.root.x, f.rides() ? 1.4f : 1.0f, f.root.z};
+                BeginTextureMode(cell); ClearBackground(Color{52, 48, 46, 255});
+                app.drawFigure(f, o, float(w) / h, 0, 1.3f, 0, true, 0);
+                EndTextureMode();
+                Image one = LoadImageFromTexture(cell.texture);
+                ImageFlipVertical(&one);
+                const float x = float(int(n % 2) * 5 * w + k * w), y = float(int(n / 2) * h);
+                ImageDraw(&sheet, one, {0, 0, float(one.width), float(one.height)}, {x + 1, y + 1, float(w - 2), float(h - 2)}, WHITE);
+                UnloadImage(one);
+                if (!k) ImageDrawTextEx(&sheet, app.font, f.moves[size_t(wanted[n])]->name.c_str(), {x + 4, y + 2}, 17, 0, WHITE);
+            }
+            ExportImage(sheet, (args[1] + "/" + std::to_string(i) + ".png").c_str());
+            UnloadImage(sheet);
+        }
+        UnloadRenderTexture(cell);
     } else if (what == "--bones" && args.size() >= 2) { // where every person's bones are in every move, to be compared with another reader
         std::ofstream out(args[1]);
         app.openList(-1);

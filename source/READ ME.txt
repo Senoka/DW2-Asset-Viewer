@@ -19,6 +19,7 @@ Compressed images (.chd, .cso, .zso) and packed files (.zip, .7z, .rar) have to 
 The program needs a graphics card with OpenGL 3.3 and about 350 MB of free space. It keeps the files it
 makes from your copy in %LOCALAPPDATA%\DW2 Asset Viewer. To remove them, or to choose another copy:
 "My copy of the game" (F2) on the first page. Please do not pass those files on: they are parts of the game.
+After an update of the viewer it may ask for your copy once more, to make them anew.
 
 FINDING SOMETHING
 Type a name ........ search (inside a category: only there)
@@ -32,6 +33,7 @@ Up / Down .......... its moves (or click one in the list on the right)
 Space .............. stop or go on    S ............ slow motion
 C .................. other colours    V ............ weapon: other kind or hidden
 T .................. turns by itself  P ............ the pictures it is painted with
+X .................. extract / convert (see below)
 G .................. ground           B ............ brightness
 R .................. first view       H ............ hide or show all writing
 Pictures: drag to move, wheel for the size, F for smooth or sharp dots.
@@ -42,14 +44,38 @@ Hold mouse button .. look around      Shift / Ctrl . fast / slow     Wheel ... f
 R / T .............. start view / from straight above
 B .................. brightness (some battles are at night)
 F .................. fog, as in the game
-1 to 8 ............. another stage
+1 to 8 ............. another stage         X ............ extract / convert (see below)
+
+TAKING SOMETHING OUT FOR ANOTHER PROGRAM
+Press X while looking at a thing or flying through a stage, pick a kind of file and press Enter.
+GLB ........ Blender, Godot, Unreal, web pages. Everything in one file: try this one first
+FBX ........ Unity, Unreal, Maya, 3ds Max, Roblox and most game tools
+BLEND ...... Blender's own file. Only in the list when Blender is on this PC, because Blender
+             makes it. GLB opens in Blender just as well
+DAE ........ older programs, and sites that collect game models
+USDZ ....... iPhone, iPad and Mac; film programs
+SMD ........ Garry's Mod, Source Filmmaker, Half-Life (not for stages)
+OBJ ........ opens almost everywhere. No bones or moves: people stand as you see them
+STL, 3MF ... 3D printers: the shape alone, or with its pictures. The longest side is 10 cm
+DXF ........ drawing programs such as AutoCAD: the shape alone
+PNG, TGA ... only the pictures painted on it. Pictures can also become DDS, BMP or JPG
+For people and horses M chooses: this move, all moves, or none. DAE and USDZ hold one move.
+The files go to "DW2 Asset Viewer" in your Documents; F chooses another folder, O opens it.
+Nothing is ever written over: the second file gets a number.
+Everything in the list works with the viewer alone: there is nothing else to download.
+Good to know:
+- Godot 4.8 loses the bones of a DAE. Take GLB there.
+- SMD with all moves comes without the bow and the horse.
+- The light of a stage is painted onto it. GLB shows it; with other kinds some programs leave it out.
+- The moving water of a stage stands still. Its sky is only among the pictures (PNG, TGA).
+- A BLEND file remembers the name of your Windows user, as Blender files do. For sharing take GLB.
 
 F11: full screen. A gamepad works too. Sounds and music are not in it.
 The names of officers and generals are the game's own. Names of objects and moves are descriptions.
 
 ABOUT
 An unofficial program made by fans, free of charge. It has no connection with KOEI TECMO or Sony and is not
-approved by them. Dynasty Warriors and everything shown belong to their owners.
+approved by them. Dynasty Warriors and everything shown or taken out belong to their owners.
 Made with raylib by Ramon Santamaria and others (zlib licence, www.raylib.com).
 Thank you to the Burn Engine project by PythWare, whose research showed how the game's files are packed.
 None of its files are in this program.

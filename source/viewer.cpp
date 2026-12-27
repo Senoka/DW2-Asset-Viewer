@@ -3,13 +3,17 @@
 // Its files (library.dat, stages) lie beside it, or it makes them at the first start from the person's own copy of the game (maker.h, choose.inc):
 // then neither the program nor its folder holds anything of the game. Tests of that: --make <disc> <folder>; --first <folder for pictures> <disc>.
 // Tests (no window seen): --speed <stage 1..8>; --shot <file.png> <stage 1..8> <x,y,z,pitch,yaw in the game's units> [width height]; --thumbs;
-// --page <file.png> <start | stages | category | ?words>; --sheets <folder>; --asset <file.png> <number or name> [move] [frame] [yaw] [pitch] [zoom] [keys]; --try <folder>
-#include "library.h"
+// --page <file.png> <start | stages | category | ?words>; --sheets <folder>; --asset <file.png> <number or name> [move] [frame] [yaw] [pitch] [zoom] [keys]; --try <folder>; --moves <folder> <groups> [yaw] [pitch] [from] [to]
+// --extract <folder> <number, name, from-to or stage:1..8> <formats, as glb,fbx> [this | all | none] [move] [frame]: files as the X key makes them; --panel <file.png> <the same>
+#include "rigwriters.h"
 #include "maker.h"
+#include "outside.h"
 
 #include <chrono>
 #include <cstdio>
+#include <memory>
 #include <sstream>
+#include <thread>
 
 namespace {
 constexpr Color kGold{236, 214, 160, 255}, kPale{205, 198, 186, 255}, kDim{150, 144, 134, 255}, kLine{214, 170, 84, 255}, kPanel{0, 0, 0, 150};
@@ -90,7 +94,7 @@ struct App {
         haveLibrary = library.load(folder / "library.dat");
         if (!haveLibrary) message = "Only the stages can be shown: \"library.dat\" is not beside the program.";
     }
-    void close() { maker.stop(); closeFiles(); if (canvas.id) UnloadRenderTexture(canvas); unload(stage); }
+    void close() { endExtract(); maker.stop(); closeFiles(); if (canvas.id) UnloadRenderTexture(canvas); unload(stage); }
 
     // ---------------------------------------------------------------- small pictures, made while one looks at the page
     std::map<int, Texture2D> small;
@@ -500,15 +504,21 @@ struct App {
         const Thing& t = figure.info();
         const float w = float(GetScreenWidth()), h = float(GetScreenHeight());
         const bool model = t.model >= 0, moves = figure.moves.size() > 1;
+        if (extracting) { // everything stands still
+            back();
+            if (model) { Orbit o = orbit; if (moves) { o.target.x += figure.root.x; o.target.z += figure.root.z; } drawFigure(figure, o, aspect(), panel() / w, light, 0, ground, time); }
+            extractPanel();
+            return;
+        }
         if (leave() || IsKeyPressed(KEY_BACKSPACE)) { if (showPictures) { showPictures = false; return; } page = List; scrollToPicked(); figure.close(); dropPictures(); return; }
         if (pressed(KEY_RIGHT, GAMEPAD_BUTTON_LEFT_FACE_RIGHT)) { step(1); return; }
         if (pressed(KEY_LEFT, GAMEPAD_BUTTON_LEFT_FACE_LEFT)) { step(-1); return; }
         if (moves && pressed(KEY_DOWN, GAMEPAD_BUTTON_LEFT_FACE_DOWN)) setMove(figure.move + 1);
         if (moves && pressed(KEY_UP, GAMEPAD_BUTTON_LEFT_FACE_UP)) setMove(figure.move - 1);
         const auto hit = [](int key, int pad = -1) { return IsKeyPressed(key) || (pad >= 0 && IsGamepadAvailable(0) && IsGamepadButtonPressed(0, pad)); };
-        enum { Colour = 1, Weapon = 2, Pause = 4, Slow = 8, Turn = 16, Pictures = 32, Ground = 64, Bright = 128, Reset = 256, Next = 512, Previous = 1024, Sharp = 2048, Back = 4096 };
+        enum { Colour = 1, Weapon = 2, Pause = 4, Slow = 8, Turn = 16, Pictures = 32, Ground = 64, Bright = 128, Reset = 256, Next = 512, Previous = 1024, Sharp = 2048, Back = 4096, Extract = 8192 };
         int act = (hit(KEY_C, GAMEPAD_BUTTON_RIGHT_FACE_LEFT) ? Colour : 0) | (hit(KEY_V, GAMEPAD_BUTTON_RIGHT_FACE_UP) ? Weapon : 0) | (hit(KEY_SPACE, GAMEPAD_BUTTON_RIGHT_FACE_DOWN) ? Pause : 0) | (hit(KEY_S) ? Slow : 0) |
-                  (hit(KEY_T) ? Turn : 0) | (hit(KEY_P) ? Pictures : 0) | (hit(KEY_G) ? Ground : 0) | (hit(KEY_B) ? Bright : 0) | (hit(KEY_R, GAMEPAD_BUTTON_RIGHT_THUMB) ? Reset : 0) | (hit(KEY_F) ? Sharp : 0);
+                  (hit(KEY_T) ? Turn : 0) | (hit(KEY_P) ? Pictures : 0) | (hit(KEY_G) ? Ground : 0) | (hit(KEY_B) ? Bright : 0) | (hit(KEY_R, GAMEPAD_BUTTON_RIGHT_THUMB) ? Reset : 0) | (hit(KEY_F) ? Sharp : 0) | (hit(KEY_X, GAMEPAD_BUTTON_MIDDLE_LEFT) ? Extract : 0);
         if (IsKeyPressed(KEY_H)) help = !help;
 
         // ---- mouse
@@ -570,7 +580,7 @@ struct App {
             float x = size * 0.6f, y = h - size * 0.5f;
             const auto key = [&](const char* k, const std::string& label, int what, bool on = false) { if (button(k, label, x, y, on)) act |= what; };
             const int colours = figure.colourCount();
-            key("Esc", "back", Back); key("Left", "previous", Previous); key("Right", "next", Next);
+            key("Esc", "back", Back); key("Left", "previous", Previous); key("Right", "next", Next); key("X", "extract / convert", Extract);
             if (colours > 1) key("C", (model ? "colour " : "colours ") + std::to_string((model ? figure.colour : palette) + 1) + " of " + std::to_string(colours), Colour);
             if (model) {
                 if (moves && !t.styles.empty() && (figure.right.vao || figure.left.vao || !figure.armed)) key("V", figure.armed ? "weapon" + (t.styles.size() > 1 ? ": " + t.styles[size_t(figure.style)].name : std::string(": shown")) : "weapon: hidden", Weapon);
@@ -606,6 +616,7 @@ struct App {
         if (act & Bright) light = light < 1.4f ? 1.5f : light < 1.9f ? 2.0f : light < 2.9f ? 3.0f : 1.0f;
         if (act & Reset) reset();
         if (act & Sharp) sharp = !sharp;
+        if (act & Extract) openExtract();
     }
     void scrollToPicked()
     {
@@ -646,6 +657,8 @@ struct App {
         }
     }
 
+#include "extract.inc"
+
     // ---------------------------------------------------------------- in a stage
     Stage stage;
     int current = 0;
@@ -665,6 +678,8 @@ struct App {
         const bool pad = IsGamepadAvailable(0);
         const auto key = [](int k) { return IsKeyDown(k) ? 1.0f : 0.0f; };
         const auto held = [&](int b) { return pad && IsGamepadButtonDown(0, b) ? 1.0f : 0.0f; };
+        if (extracting) { drawStage(stage, shaders, view, look, time, GetRenderWidth(), GetRenderHeight()); extractPanel(); return; }
+        if (IsKeyPressed(KEY_X) || (pad && IsGamepadButtonPressed(0, GAMEPAD_BUTTON_MIDDLE_LEFT))) { openExtract(); view.speed = {}; }
         if (leave() || IsKeyPressed(KEY_BACKSPACE)) { page = Stages; unload(stage); return; }
         if (IsKeyPressed(KEY_H)) help = !help;
         if (IsKeyPressed(KEY_F)) look.fog = !look.fog;
@@ -702,7 +717,7 @@ struct App {
         std::vector<std::array<std::string, 2>> rows{{"W A S D", "fly"}, {"Hold mouse button", "look around"}, {"E / Q", "up / down"}, {"Shift / Ctrl", "fast / slow"},
             {"Mouse wheel", "flying speed"}, {"R / T", "start view / from above"},
             {"B", look.light == 1.0f ? "brightness (as in the game)" : TextFormat("brightness (%.1fx)", double(look.light))}, {"F", look.fog ? "fog (on)" : "fog (off)"},
-            {"1 to 8", "another stage"}, {"F11", "full screen"}, {"Esc", "back to the stages"}, {"H", "hide this"}};
+            {"1 to 8", "another stage"}, {"X", "extract / convert"}, {"F11", "full screen"}, {"Esc", "back to the stages"}, {"H", "hide this"}};
         if (IsGamepadAvailable(0))
             rows.insert(rows.end(), {{"", ""}, {"Left / right stick", "fly / look"}, {"R1 / L1", "up / down"}, {"R2 / L2", "fast / slow"}, {"Circle or Start", "back to the stages"}});
         float first = 0, second = 0;

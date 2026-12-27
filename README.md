@@ -43,6 +43,7 @@ Your copy is only read, never changed, and the program never goes online. `.chd`
 | Space, S | Stop or go on, slow motion |
 | C, V | Other colours, other weapon or none |
 | P | The pictures it is painted with |
+| X | Extract / convert, see below |
 
 | Flying through a stage | |
 | --- | --- |
@@ -52,8 +53,36 @@ Your copy is only read, never changed, and the program never goes online. `.chd`
 | R / T | First view, from straight above |
 | B, F | Brightness, fog |
 | 1 to 8 | Another stage |
+| X | Extract / convert the stage |
 
 F11 is full screen, Esc goes back, and a gamepad works too. The rest is in the download's `READ ME.txt`.
+
+## Taking something out for another program
+
+Press **X** while looking at a thing or flying through a stage, and choose what kind of file it should become:
+
+| File | Good for | What is in it |
+| --- | --- | --- |
+| **GLB** | Blender, Godot, Unreal, web pages | Everything in one file: shape, pictures, bones, moves. Try this one first |
+| **FBX** | Unity, Unreal, Maya, 3ds Max, Roblox and most game tools | The same |
+| **BLEND** | Blender | The same. Only in the list when Blender is on your PC, because Blender makes it; GLB opens in Blender just as well |
+| **DAE** | Older programs, and sites that collect game models | The same, with one move |
+| **USDZ** | iPhone, iPad and Mac; film programs | The same, with one move |
+| **SMD** | Garry's Mod, Source Filmmaker, Half-Life | The same, a file for each move. Not for stages |
+| **OBJ** | Almost everything | Shape and pictures; people stand as you see them |
+| **STL**, **3MF** | 3D printers | The shape, 3MF with its pictures; the longest side is 10 cm |
+| **DXF** | Drawing programs such as AutoCAD | The shape |
+| **PNG**, **TGA** | Any picture program | Only the pictures painted on it. Pictures can also become **DDS**, **BMP** or **JPG** |
+
+For people and horses you choose this move, all moves or none. The files go to *DW2 Asset Viewer* in your Documents, or to a folder of your
+choice, and nothing is ever written over. Everything in the list works with the viewer alone: there is nothing else to download.
+
+Good to know: Godot 4.8 loses the bones of a DAE, so take GLB there. SMD with all moves comes without the bow and the horse. The light of a
+stage is painted onto it: GLB shows it, with other kinds some programs leave it out. A BLEND file remembers the name of your Windows user, as
+Blender files do. And what you take out is still part of the game: it is for you, please do not put it online.
+
+GLB, FBX, USDZ, OBJ and STL were checked in Blender 5.2, GLB, FBX and OBJ also in Godot 4.8. DAE, SMD, 3MF and DXF were only checked with
+readers written for that purpose, not yet in the programs named above. If something looks wrong there, please say so.
 
 ## What your PC needs
 
@@ -63,7 +92,7 @@ parts of the game.
 
 ## For the curious
 
-The viewer is C++ with [raylib](https://www.raylib.com), about 3,900 lines in `source`. To build it you need Visual Studio (tested with 2026) with "Desktop
+The viewer is C++ with [raylib](https://www.raylib.com), about 5,800 lines in `source`. To build it you need Visual Studio (tested with 2026) with "Desktop
 development with C++" (it brings CMake along). In its *Developer PowerShell*, in this folder:
 
     cmake -S source -B build
@@ -77,6 +106,7 @@ The first line downloads raylib 5.5. The program is then in `build/Release`.
 | `formats.h` | The game's formats: stages, models, pictures, moves |
 | `stagefile.h`, `libraryfile.h`, `maker.cpp` | Making the viewer's own files from them ([docs/files.md](docs/files.md) describes these) |
 | `stage.h`, `library.h`, `viewer.cpp`, `choose.inc` | Reading those, drawing, and the pages |
+| `extract.inc`, `extract.h`, `writers.h`, `rigwriters.h`, `outside.cpp` | Extracting: the panel, gathering what is shown, writing the kinds of files, and what Windows is asked for |
 | `words.h`, `object_names.txt`, `units.csv` | Names of people, moves and objects |
 | `tests.inc` | Tests without a visible window; the top of `viewer.cpp` lists them |
 
