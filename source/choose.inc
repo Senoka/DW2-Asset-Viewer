@@ -101,7 +101,7 @@
             if (leave()) { quit = true; return; }
             progress(0.9f + 0.1f * float(nextPicture) / kStages, "Drawing small pictures of the stages");
             takeStagePicture(nextPicture++);
-            if (nextPicture == kStages) { openFiles(); page = Start; }
+            if (nextPicture == kStages) { openFiles(); if (haveLibrary) page = Start; }
             return;
         }
         std::error_code none;

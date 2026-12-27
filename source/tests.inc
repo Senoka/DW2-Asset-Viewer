@@ -274,6 +274,7 @@ int runTest(App& app, const std::vector<std::string>& args)
         };
         const auto wait = [&] { const double begin = GetTime(); while (!app.quit && (app.making || app.nextPicture < kStages) && GetTime() - begin < 100) run(1); return GetTime() - begin; };
         run(5); say("first start"); shot("first-1.png");
+        if (std::string(args[2]) == "none") return result; // (only what it does at the start)
         for (size_t i = 3; i < args.size(); ++i) { app.beginWith(fs::path(args[i])); wait(); run(2); say(fs::path(args[i]).filename().string()); if (i == 3) shot("first-2.png"); }
         app.beginWith(fs::path(args[2])); run(20); say("begun"); shot("first-3.png"); key(KEY_ESCAPE); say("Esc: stopped");
         app.beginWith(fs::path(args[2]));

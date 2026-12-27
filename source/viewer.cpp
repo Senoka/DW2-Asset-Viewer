@@ -68,13 +68,22 @@ struct App {
         SetTextureFilter(font.texture, TEXTURE_FILTER_TRILINEAR);
         folder = programFolder();
         std::error_code none;
-        kept = !fs::exists(folder / "library.dat", none) && !fs::exists(folder / "stages" / "1.stage", none);
+        kept = !complete(folder); // (files of an older version beside the program do not count: then it asks for the game)
         if (!kept) { openFiles(); return; }
         folder = keepFolder();
         if (!keptReady(folder)) { page = Choose; return; }
         nextPicture = 0; // (only the missing ones are made)
         while (nextPicture < kStages && fs::exists(folder / "stages" / (std::to_string(nextPicture + 1) + ".png"), none)) ++nextPicture;
         if (nextPicture < kStages) page = Choose; else openFiles();
+        if (!haveLibrary) page = Choose;
+    }
+    // Is everything in this folder, and can this version read it?
+    static bool complete(const fs::path& where)
+    {
+        std::error_code none;
+        for (int i = 1; i <= kStages; ++i) if (!fs::exists(where / "stages" / (std::to_string(i) + ".stage"), none)) return false;
+        Library trial;
+        return trial.load(where / "library.dat");
     }
     void closeFiles()
     {
@@ -92,7 +101,7 @@ struct App {
             if (FileExists(file.c_str())) { thumbs[size_t(i)] = LoadTexture(file.c_str()); GenTextureMipmaps(&thumbs[size_t(i)]); SetTextureFilter(thumbs[size_t(i)], TEXTURE_FILTER_TRILINEAR); }
         }
         haveLibrary = library.load(folder / "library.dat");
-        if (!haveLibrary) message = "Only the stages can be shown: \"library.dat\" is not beside the program.";
+        if (!haveLibrary) trouble = "The files made from your copy cannot be read. Please choose your copy once more:";
     }
     void close() { endExtract(); maker.stop(); closeFiles(); if (canvas.id) UnloadRenderTexture(canvas); unload(stage); }
 
